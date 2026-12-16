@@ -1,0 +1,7 @@
+# Classic textbook example (Silberschatz, Operating System Concepts)
+# Expected totals moving up: FCFS 640, SSTF 236, SCAN 331, C-SCAN 382, LOOK 299, C-LOOK 322
+name       textbook
+cylinders  200
+head       53
+direction  up
+requests   98 183 37 122 14 124 65 67

@@ -1,0 +1,6 @@
+# Two dense clusters far apart: SSTF/LOOK-style policies shine, FCFS jumps back and forth
+name       clustered
+cylinders  5000
+head       2500
+direction  down
+requests   410 4620 395 4588 430 4601 402 4570 418 4633 388 4595 425 4610

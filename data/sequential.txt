@@ -1,0 +1,7 @@
+# Requests already arrive in ascending order (e.g. reading a file block by block):
+# FCFS is as good as any smarter policy here
+name       sequential
+cylinders  1000
+head       100
+direction  up
+requests   120 145 170 210 260 300 355 410 480 520 600 650 720 790

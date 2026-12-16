@@ -1,0 +1,689 @@
+﻿
+============================================================================
+  PART 1 - Classical algorithms on the textbook queue
+============================================================================
+  Workload  : textbook
+  Disk      : cylinders 0..199
+  Head      : 53 moving up
+  Requests  : 8 -> 98 183 37 122 14 124 65 67
+
+--- FCFS - First-Come First-Served: requests in arrival order -------------
+
+  Service order (FCFS): 53 -> 98 -> 183 -> 37 -> 122 -> 14 -> 124 -> 65 -> 67
+
+  Order | Request | Cylinder | Arrival | Served at | Waiting
+  ------+---------+----------+---------+-----------+--------
+  1     |      #1 |       98 |       0 |        45 |      45
+  2     |      #2 |      183 |       0 |       130 |     130
+  3     |      #3 |       37 |       0 |       276 |     276
+  4     |      #4 |      122 |       0 |       361 |     361
+  5     |      #5 |       14 |       0 |       469 |     469
+  6     |      #6 |      124 |       0 |       579 |     579
+  7     |      #7 |       65 |       0 |       638 |     638
+  8     |      #8 |       67 |       0 |       640 |     640
+
+  Total seek distance : 640 cylinders
+  Average seek        : 80.00 cylinders/request
+  Average waiting time: 392.25 time units
+  Max waiting time    : 640 (starvation indicator)
+  Wait std deviation  : 214.01 (lower = fairer)
+  Fairness (Jain)     : 0.771 (1.000 = equal waits)
+  Starved requests    : 4 (waited > 400)
+  Head reversals      : 6
+
+  Head movement - FCFS   ('-' seek, '~' counted jump, '.' uncounted jump, 'o' head stop)
+      time   cyl   0                                                        199
+         0    53  |               o                                            | start
+        45    98  |               --------------o                              | served #1
+       130   183  |                             -------------------------o     | served #2
+       276    37  |          o--------------------------------------------     | served #3
+       361   122  |          --------------------------o                       | served #4
+       469    14  |    o--------------------------------                       | served #5
+       579   124  |    --------------------------------o                       | served #6
+       638    65  |                   o-----------------                       | served #7
+       640    67  |                   o                                        | served #8
+
+--- SSTF - Shortest Seek Time First: closest request next -----------------
+
+  Service order (SSTF): 53 -> 65 -> 67 -> 37 -> 14 -> 98 -> 122 -> 124 -> 183
+
+  Order | Request | Cylinder | Arrival | Served at | Waiting
+  ------+---------+----------+---------+-----------+--------
+  1     |      #7 |       65 |       0 |        12 |      12
+  2     |      #8 |       67 |       0 |        14 |      14
+  3     |      #3 |       37 |       0 |        44 |      44
+  4     |      #5 |       14 |       0 |        67 |      67
+  5     |      #1 |       98 |       0 |       151 |     151
+  6     |      #4 |      122 |       0 |       175 |     175
+  7     |      #6 |      124 |       0 |       177 |     177
+  8     |      #2 |      183 |       0 |       236 |     236
+
+  Total seek distance : 236 cylinders
+  Average seek        : 29.50 cylinders/request
+  Average waiting time: 109.50 time units
+  Max waiting time    : 236 (starvation indicator)
+  Wait std deviation  : 80.07 (lower = fairer)
+  Fairness (Jain)     : 0.652 (1.000 = equal waits)
+  Starved requests    : 0 (waited > 400)
+  Head reversals      : 2
+
+  Head movement - SSTF   ('-' seek, '~' counted jump, '.' uncounted jump, 'o' head stop)
+      time   cyl   0                                                        199
+         0    53  |               o                                            | start
+        12    65  |               ----o                                        | served #7
+        14    67  |                   o                                        | served #8
+        44    37  |          o---------                                        | served #3
+        67    14  |    o------                                                 | served #5
+       151    98  |    -------------------------o                              | served #1
+       175   122  |                             -------o                       | served #4
+       177   124  |                                    o                       | served #6
+       236   183  |                                    ------------------o     | served #2
+
+--- SCAN - Elevator: sweep to the disk end, then reverse ------------------
+
+  Service order (SCAN): 53 -> 65 -> 67 -> 98 -> 122 -> 124 -> 183 -> 37 -> 14
+
+  Order | Request | Cylinder | Arrival | Served at | Waiting
+  ------+---------+----------+---------+-----------+--------
+  1     |      #7 |       65 |       0 |        12 |      12
+  2     |      #8 |       67 |       0 |        14 |      14
+  3     |      #1 |       98 |       0 |        45 |      45
+  4     |      #4 |      122 |       0 |        69 |      69
+  5     |      #6 |      124 |       0 |        71 |      71
+  6     |      #2 |      183 |       0 |       130 |     130
+  7     |      #3 |       37 |       0 |       308 |     308
+  8     |      #5 |       14 |       0 |       331 |     331
+
+  Total seek distance : 331 cylinders
+  Average seek        : 41.38 cylinders/request
+  Average waiting time: 122.50 time units
+  Max waiting time    : 331 (starvation indicator)
+  Wait std deviation  : 119.08 (lower = fairer)
+  Fairness (Jain)     : 0.514 (1.000 = equal waits)
+  Starved requests    : 0 (waited > 400)
+  Head reversals      : 1
+
+  Head movement - SCAN   ('-' seek, '~' counted jump, '.' uncounted jump, 'o' head stop)
+      time   cyl   0                                                        199
+         0    53  |               o                                            | start
+        12    65  |               ----o                                        | served #7
+        14    67  |                   o                                        | served #8
+        45    98  |                   ----------o                              | served #1
+        69   122  |                             -------o                       | served #4
+        71   124  |                                    o                       | served #6
+       130   183  |                                    ------------------o     | served #2
+       146   199  |                                                      -----o| 
+       308    37  |          o-------------------------------------------------| served #3
+       331    14  |    o------                                                 | served #5
+
+--- C-SCAN - Circular SCAN: sweep to the end, jump to the other end -------
+
+  Service order (C-SCAN): 53 -> 65 -> 67 -> 98 -> 122 -> 124 -> 183 -> 14 -> 37
+
+  Order | Request | Cylinder | Arrival | Served at | Waiting
+  ------+---------+----------+---------+-----------+--------
+  1     |      #7 |       65 |       0 |        12 |      12
+  2     |      #8 |       67 |       0 |        14 |      14
+  3     |      #1 |       98 |       0 |        45 |      45
+  4     |      #4 |      122 |       0 |        69 |      69
+  5     |      #6 |      124 |       0 |        71 |      71
+  6     |      #2 |      183 |       0 |       130 |     130
+  7     |      #5 |       14 |       0 |       359 |     359
+  8     |      #3 |       37 |       0 |       382 |     382
+
+  Total seek distance : 382 cylinders
+  Average seek        : 47.75 cylinders/request
+  Average waiting time: 135.25 time units
+  Max waiting time    : 382 (starvation indicator)
+  Wait std deviation  : 140.33 (lower = fairer)
+  Fairness (Jain)     : 0.482 (1.000 = equal waits)
+  Starved requests    : 0 (waited > 400)
+  Head reversals      : 0
+
+  Head movement - C-SCAN   ('-' seek, '~' counted jump, '.' uncounted jump, 'o' head stop)
+      time   cyl   0                                                        199
+         0    53  |               o                                            | start
+        12    65  |               ----o                                        | served #7
+        14    67  |                   o                                        | served #8
+        45    98  |                   ----------o                              | served #1
+        69   122  |                             -------o                       | served #4
+        71   124  |                                    o                       | served #6
+       130   183  |                                    ------------------o     | served #2
+       146   199  |                                                      -----o| 
+       345     0  |o~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~| jump
+       359    14  |----o                                                       | served #5
+       382    37  |    ------o                                                 | served #3
+
+--- LOOK - SCAN that reverses at the last request, not the disk end -------
+
+  Service order (LOOK): 53 -> 65 -> 67 -> 98 -> 122 -> 124 -> 183 -> 37 -> 14
+
+  Order | Request | Cylinder | Arrival | Served at | Waiting
+  ------+---------+----------+---------+-----------+--------
+  1     |      #7 |       65 |       0 |        12 |      12
+  2     |      #8 |       67 |       0 |        14 |      14
+  3     |      #1 |       98 |       0 |        45 |      45
+  4     |      #4 |      122 |       0 |        69 |      69
+  5     |      #6 |      124 |       0 |        71 |      71
+  6     |      #2 |      183 |       0 |       130 |     130
+  7     |      #3 |       37 |       0 |       276 |     276
+  8     |      #5 |       14 |       0 |       299 |     299
+
+  Total seek distance : 299 cylinders
+  Average seek        : 37.38 cylinders/request
+  Average waiting time: 114.50 time units
+  Max waiting time    : 299 (starvation indicator)
+  Wait std deviation  : 105.93 (lower = fairer)
+  Fairness (Jain)     : 0.539 (1.000 = equal waits)
+  Starved requests    : 0 (waited > 400)
+  Head reversals      : 1
+
+  Head movement - LOOK   ('-' seek, '~' counted jump, '.' uncounted jump, 'o' head stop)
+      time   cyl   0                                                        199
+         0    53  |               o                                            | start
+        12    65  |               ----o                                        | served #7
+        14    67  |                   o                                        | served #8
+        45    98  |                   ----------o                              | served #1
+        69   122  |                             -------o                       | served #4
+        71   124  |                                    o                       | served #6
+       130   183  |                                    ------------------o     | served #2
+       276    37  |          o--------------------------------------------     | served #3
+       299    14  |    o------                                                 | served #5
+
+--- C-LOOK - Circular LOOK: jump from the last request to the first -------
+
+  Service order (C-LOOK): 53 -> 65 -> 67 -> 98 -> 122 -> 124 -> 183 -> 14 -> 37
+
+  Order | Request | Cylinder | Arrival | Served at | Waiting
+  ------+---------+----------+---------+-----------+--------
+  1     |      #7 |       65 |       0 |        12 |      12
+  2     |      #8 |       67 |       0 |        14 |      14
+  3     |      #1 |       98 |       0 |        45 |      45
+  4     |      #4 |      122 |       0 |        69 |      69
+  5     |      #6 |      124 |       0 |        71 |      71
+  6     |      #2 |      183 |       0 |       130 |     130
+  7     |      #5 |       14 |       0 |       299 |     299
+  8     |      #3 |       37 |       0 |       322 |     322
+
+  Total seek distance : 322 cylinders
+  Average seek        : 40.25 cylinders/request
+  Average waiting time: 120.25 time units
+  Max waiting time    : 322 (starvation indicator)
+  Wait std deviation  : 115.36 (lower = fairer)
+  Fairness (Jain)     : 0.521 (1.000 = equal waits)
+  Starved requests    : 0 (waited > 400)
+  Head reversals      : 0
+
+  Head movement - C-LOOK   ('-' seek, '~' counted jump, '.' uncounted jump, 'o' head stop)
+      time   cyl   0                                                        199
+         0    53  |               o                                            | start
+        12    65  |               ----o                                        | served #7
+        14    67  |                   o                                        | served #8
+        45    98  |                   ----------o                              | served #1
+        69   122  |                             -------o                       | served #4
+        71   124  |                                    o                       | served #6
+       130   183  |                                    ------------------o     | served #2
+       299    14  |    o~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~     | jump, served #5
+       322    37  |    ------o                                                 | served #3
+
+============================================================================
+  PART 2 - Every policy on the SAME queues
+============================================================================
+
+--- Workload: textbook ----------------------------------------------------
+
+  Workload  : textbook
+  Disk      : cylinders 0..199
+  Head      : 53 moving up
+  Requests  : 8 -> 98 183 37 122 14 124 65 67
+
+  Policy | Total seek | Avg seek | Avg wait | Max wait | Wait SD |  Jain | Starved | Reversals | Score |     Best
+  -------+------------+----------+----------+----------+---------+-------+---------+-----------+-------+---------
+  FCFS   |        640 |    80.00 |   392.25 |      640 |  214.01 | 0.771 |       4 |         6 | 2.918 |         
+  SSTF   |        236 |    29.50 |   109.50 |      236 |   80.07 | 0.652 |       0 |         2 | 1.000 | <== BEST
+  SCAN   |        331 |    41.38 |   122.50 |      331 |  119.08 | 0.514 |       0 |         1 | 1.330 |         
+  C-SCAN |        382 |    47.75 |   135.25 |      382 |  140.33 | 0.482 |       0 |         0 | 1.520 |         
+  LOOK   |        299 |    37.38 |   114.50 |      299 |  105.93 | 0.539 |       0 |         1 | 1.211 |         
+  C-LOOK |        322 |    40.25 |   120.25 |      322 |  115.36 | 0.521 |       0 |         0 | 1.296 |         
+
+  Best policy for objective "balanced (seek + wait + starvation)": SSTF
+
+--- Workload: clustered ---------------------------------------------------
+
+  Workload  : clustered
+  Disk      : cylinders 0..4999
+  Head      : 2500 moving down
+  Requests  : 14 -> 410 4620 395 4588 430 4601 402 4570 418 4633 388 4595 425 4610
+
+  Policy | Total seek | Avg seek | Avg wait | Max wait |  Wait SD |  Jain | Starved | Reversals | Score |     Best
+  -------+------------+----------+----------+----------+----------+-------+---------+-----------+-------+---------
+  FCFS   |      56588 |  4042.00 | 29343.79 |    56588 | 16889.88 | 0.751 |      12 |        13 | 8.418 |         
+  SSTF   |       6357 |   454.07 |  4208.36 |     6357 |  2118.14 | 0.798 |       0 |         1 | 1.000 | <== BEST
+  SCAN   |       7133 |   509.50 |  4596.36 |     7133 |  2506.13 | 0.771 |       0 |         1 | 1.115 |         
+  C-SCAN |       7928 |   566.29 |  4992.93 |     7928 |  2902.69 | 0.747 |       0 |         0 | 1.232 |         
+  LOOK   |       6357 |   454.07 |  4208.36 |     6357 |  2118.14 | 0.798 |       0 |         1 | 1.000 |    (tie)
+  C-LOOK |       6420 |   458.57 |  4238.93 |     6420 |  2148.71 | 0.796 |       0 |         0 | 1.009 |         
+
+  Best policy for objective "balanced (seek + wait + starvation)": SSTF
+
+--- Workload: sequential --------------------------------------------------
+
+  Workload  : sequential
+  Disk      : cylinders 0..999
+  Head      : 100 moving up
+  Requests  : 14 -> 120 145 170 210 260 300 355 410 480 520 600 650 720 790
+
+  Policy | Total seek | Avg seek | Avg wait | Max wait | Wait SD |  Jain | Starved | Reversals | Score |     Best
+  -------+------------+----------+----------+----------+---------+-------+---------+-----------+-------+---------
+  FCFS   |        690 |    49.29 |   309.29 |      690 |  213.93 | 0.676 |       0 |         0 | 1.000 | <== BEST
+  SSTF   |        690 |    49.29 |   309.29 |      690 |  213.93 | 0.676 |       0 |         0 | 1.000 |    (tie)
+  SCAN   |        690 |    49.29 |   309.29 |      690 |  213.93 | 0.676 |       0 |         0 | 1.000 |    (tie)
+  C-SCAN |        690 |    49.29 |   309.29 |      690 |  213.93 | 0.676 |       0 |         0 | 1.000 |    (tie)
+  LOOK   |        690 |    49.29 |   309.29 |      690 |  213.93 | 0.676 |       0 |         0 | 1.000 |    (tie)
+  C-LOOK |        690 |    49.29 |   309.29 |      690 |  213.93 | 0.676 |       0 |         0 | 1.000 |    (tie)
+
+  Best policy for objective "balanced (seek + wait + starvation)": FCFS
+
+--- Workload: edge_heavy --------------------------------------------------
+
+  Workload  : edge_heavy
+  Disk      : cylinders 0..199
+  Head      : 100 moving up
+  Requests  : 10 -> 5 195 12 188 2 197 20 180 9 191
+
+  Policy | Total seek | Avg seek | Avg wait | Max wait | Wait SD |  Jain | Starved | Reversals | Score |     Best
+  -------+------------+----------+----------+----------+---------+-------+---------+-----------+-------+---------
+  FCFS   |       1715 |   171.50 |   915.90 |     1715 |  516.33 | 0.759 |       8 |         9 | 5.610 |         
+  SSTF   |        292 |    29.20 |   187.30 |      292 |   97.29 | 0.788 |       0 |         1 | 1.000 | <== BEST
+  SCAN   |        296 |    29.60 |   189.30 |      296 |   99.29 | 0.784 |       0 |         1 | 1.013 |         
+  C-SCAN |        318 |    31.80 |   198.90 |      318 |  108.87 | 0.769 |       0 |         0 | 1.082 |         
+  LOOK   |        292 |    29.20 |   187.30 |      292 |   97.29 | 0.788 |       0 |         1 | 1.000 |    (tie)
+  C-LOOK |        310 |    31.00 |   194.90 |      310 |  104.88 | 0.775 |       0 |         0 | 1.056 |         
+
+  Best policy for objective "balanced (seek + wait + starvation)": SSTF
+
+--- Workload: random_arrivals ---------------------------------------------
+
+  Workload  : random_arrivals
+  Disk      : cylinders 0..199
+  Head      : 50 moving up
+  Requests  : 15 -> 176 79 34 60 92 11 41 114 150 23 187 66 128 5 140
+  Arrivals  : 0 0 0 10 25 30 45 60 80 95 110 130 150 160 175
+
+  Policy | Total seek | Avg seek | Avg wait | Max wait | Wait SD |  Jain | Starved | Reversals | Score |     Best
+  -------+------------+----------+----------+----------+---------+-------+---------+-----------+-------+---------
+  FCFS   |       1278 |    85.20 |   531.73 |     1103 |  291.09 | 0.769 |       8 |        10 | 4.198 |         
+  SSTF   |        375 |    25.00 |   126.67 |      339 |  103.14 | 0.601 |       0 |         4 | 1.179 |         
+  SCAN   |        343 |    22.87 |   118.27 |      314 |  111.15 | 0.531 |       0 |         1 | 1.088 |         
+  C-SCAN |        488 |    32.53 |   178.00 |      382 |  144.62 | 0.602 |       0 |         0 | 1.513 |         
+  LOOK   |        319 |    21.27 |   105.47 |      290 |  102.77 | 0.513 |       0 |         1 | 1.000 | <== BEST
+  C-LOOK |        577 |    38.47 |   171.47 |      417 |  139.53 | 0.602 |       1 |         0 | 1.667 |         
+
+  Best policy for objective "balanced (seek + wait + starvation)": LOOK
+
+--- Workload: starvation_sstf ---------------------------------------------
+
+  Workload  : starvation_sstf
+  Disk      : cylinders 0..199
+  Head      : 100 moving up
+  Requests  : 121 -> 190 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102
+  Arrivals  : 0 0 4 8 12 16 20 24 28 32 36 40 44 48 52 56 60 64 68 72 76 80 84 88 92 96 100 104 108 112 116 120 124 128 132 136 140 144 148 152 156 160 164 168 172 176 180 184 188 192 196 200 204 208 212 216 220 224 228 232 236 240 244 248 252 256 260 264 268 272 276 280 284 288 292 296 300 304 308 312 316 320 324 328 332 336 340 344 348 352 356 360 364 368 372 376 380 384 388 392 396 400 404 408 412 416 420 424 428 432 436 440 444 448 452 456 460 464 468 472 476
+
+  Policy | Total seek | Avg seek | Avg wait | Max wait | Wait SD |  Jain | Starved | Reversals | Score |     Best
+  -------+------------+----------+----------+----------+---------+-------+---------+-----------+-------+---------
+  FCFS   |        898 |     7.42 |   304.21 |      422 |   71.65 | 0.947 |      12 |       120 | 7.339 |         
+  SSTF   |        574 |     4.74 |    12.08 |      574 |   51.44 | 0.052 |       1 |        61 | 1.623 |         
+  SCAN   |        601 |     4.97 |   105.40 |      203 |   58.66 | 0.763 |       0 |         3 | 2.936 |         
+  C-SCAN |        801 |     6.62 |   221.92 |      397 |  121.86 | 0.768 |       0 |         0 | 5.632 |         
+  LOOK   |        478 |     3.95 |    37.61 |      185 |   51.08 | 0.352 |       0 |        38 | 1.488 | <== BEST
+  C-LOOK |        482 |     3.98 |    43.07 |      185 |   53.42 | 0.394 |       0 |         0 | 1.596 |         
+
+  Best policy for objective "balanced (seek + wait + starvation)": LOOK
+
+============================================================================
+  PART 3 - Starvation and fairness
+============================================================================
+  Workload  : starvation_sstf
+  Disk      : cylinders 0..199
+  Head      : 100 moving up
+  Requests  : 121 -> 190 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102 95 105 97 103 99 101 96 104 98 102
+  Arrivals  : 0 0 4 8 12 16 20 24 28 32 36 40 44 48 52 56 60 64 68 72 76 80 84 88 92 96 100 104 108 112 116 120 124 128 132 136 140 144 148 152 156 160 164 168 172 176 180 184 188 192 196 200 204 208 212 216 220 224 228 232 236 240 244 248 252 256 260 264 268 272 276 280 284 288 292 296 300 304 308 312 316 320 324 328 332 336 340 344 348 352 356 360 364 368 372 376 380 384 388 392 396 400 404 408 412 416 420 424 428 432 436 440 444 448 452 456 460 464 468 472 476
+
+  Policy | Total seek | Avg seek | Avg wait | Max wait | Wait SD |  Jain | Starved | Reversals | Score |     Best
+  -------+------------+----------+----------+----------+---------+-------+---------+-----------+-------+---------
+  FCFS   |        898 |     7.42 |   304.21 |      422 |   71.65 | 0.947 |      12 |       120 | 7.339 |         
+  SSTF   |        574 |     4.74 |    12.08 |      574 |   51.44 | 0.052 |       1 |        61 | 1.623 |         
+  SCAN   |        601 |     4.97 |   105.40 |      203 |   58.66 | 0.763 |       0 |         3 | 2.936 |         
+  C-SCAN |        801 |     6.62 |   221.92 |      397 |  121.86 | 0.768 |       0 |         0 | 5.632 |         
+  LOOK   |        478 |     3.95 |    37.61 |      185 |   51.08 | 0.352 |       0 |        38 | 1.488 | <== BEST
+  C-LOOK |        482 |     3.98 |    43.07 |      185 |   53.42 | 0.394 |       0 |         0 | 1.596 |         
+
+  Best policy for objective "balanced (seek + wait + starvation)": LOOK
+
+  Waiting time of request #1 (cylinder 190) per policy:
+  Policy | Request #1 served at | Request #1 waited | Starved?
+  -------+----------------------+-------------------+---------
+  FCFS   |                   90 |                90 |       no
+  SSTF   |                  574 |               574 |      YES
+  SCAN   |                   90 |                90 |       no
+  C-SCAN |                   90 |                90 |       no
+  LOOK   |                   90 |                90 |       no
+  C-LOOK |                   90 |                90 |       no
+
+============================================================================
+  PART 4 - Counting the C-SCAN / C-LOOK return jump
+============================================================================
+  Policy | Jump counted | Jump not counted
+  -------+--------------+-----------------
+  C-SCAN |          382 |              183
+  C-LOOK |          322 |              153
+
+  Current setting: return jump IS counted (change with --no-jump or in the Settings menu).
+
+============================================================================
+  PART 5 - ML add-on: k-NN policy recommender
+============================================================================
+  Objective (what "best" means): balanced (seek + wait + starvation)
+  Return jump counted          : yes
+  Data set                     : 3000 generated workloads, seed 2026
+  Train / test split           : 2250 / 750
+
+  Choosing k by 5-fold cross-validation (share of optimal picks):
+  k  | Validation optimal rate
+  ---+------------------------
+  1  |                   76.4%
+  3  |                   78.8%
+  5  |                   78.8%
+  7  |       79.3%  <== chosen
+  9  |                   79.2%
+  11 |                   78.9%
+  15 |                   78.4%
+  21 |                   77.7%
+
+  Results on the held-out test set (never seen during training):
+    Exact match with measured best policy : 70.9%
+    Optimal pick (ties count, e.g. SCAN=LOOK): 76.1%
+    Average regret vs. best policy         : 3.34%
+
+  Baselines - always using one fixed policy on the same test set:
+  Strategy               | Optimal rate
+  -----------------------+-------------
+  k-NN recommender (k=7) |        76.1%
+  always FCFS            |         1.6%
+  always SSTF            |        63.3%
+  always SCAN            |        13.7%
+  always C-SCAN          |         5.3%
+  always LOOK            |        68.7%
+  always C-LOOK          |         9.3%
+
+  Confusion matrix (rows = measured best, columns = predicted):
+  best \ pred | FCFS | SSTF | SCAN | C-SCAN | LOOK | C-LOOK
+  ------------+------+------+------+--------+------+-------
+  FCFS        |    3 |    4 |    0 |      0 |    5 |      0
+  SSTF        |    0 |  411 |    1 |      0 |   54 |      0
+  SCAN        |    0 |   11 |    3 |      0 |   27 |      0
+  C-SCAN      |    0 |    0 |    0 |      0 |    0 |      0
+  LOOK        |    3 |  105 |    5 |      0 |  115 |      0
+  C-LOOK      |    0 |    0 |    0 |      0 |    3 |      0
+
+--- Recommendation for: textbook ------------------------------------------
+
+  Features of this queue:
+  Feature        | Value
+  ---------------+------
+  queue_length   | 8.000
+  spread         | 0.849
+  clustering     | 0.744
+  order_locality | 0.402
+  monotonicity   | 0.571
+  head_position  | 0.266
+  ahead_fraction | 0.750
+  head_in_range  | 0.231
+  edge_gap_ahead | 0.080
+  arrival_spread | 0.000
+
+  7 nearest training workloads:
+  # | Distance |   Pattern | Requests | Best policy
+  --+----------+-----------+----------+------------
+  1 |    0.684 |   uniform |       11 |        SSTF
+  2 |    0.774 |   uniform |       11 |        SSTF
+  3 |    0.977 |   uniform |        9 |        SSTF
+  4 |    1.002 |   uniform |       15 |        LOOK
+  5 |    1.066 |   uniform |       10 |        SSTF
+  6 |    1.102 | clustered |       13 |        SSTF
+  7 |    1.121 |   uniform |       14 |        SSTF
+
+  >>> ML RECOMMENDATION: SSTF  (vote share 86.7%)
+
+  Checking the hint against the classical simulation:
+
+  Recommended policy     : SSTF
+  Measured best (exact)  : SSTF
+  Same policy?           : YES
+  As good as the best?   : YES
+  Score gap to the best  : 0.00%
+  (The classical simulation decides; the recommendation is only a hint.)
+
+--- Recommendation for: clustered -----------------------------------------
+
+  Features of this queue:
+  Feature        |  Value
+  ---------------+-------
+  queue_length   | 14.000
+  spread         |  0.849
+  clustering     |  3.371
+  order_locality |  0.809
+  monotonicity   |  0.462
+  head_position  |  0.500
+  ahead_fraction |  0.500
+  head_in_range  |  0.502
+  edge_gap_ahead |  0.078
+  arrival_spread |  0.000
+
+  7 nearest training workloads:
+  # | Distance |    Pattern | Requests | Best policy
+  --+----------+------------+----------+------------
+  1 |    1.254 | edge-heavy |       20 |        SSTF
+  2 |    1.320 | edge-heavy |        8 |        SSTF
+  3 |    1.426 | edge-heavy |       16 |        SSTF
+  4 |    1.433 | edge-heavy |       17 |        SSTF
+  5 |    1.517 | edge-heavy |       15 |        SSTF
+  6 |    1.600 | edge-heavy |       14 |        SSTF
+  7 |    1.628 | edge-heavy |        7 |        SSTF
+
+  >>> ML RECOMMENDATION: SSTF  (vote share 100.0%)
+
+  Checking the hint against the classical simulation:
+
+  Recommended policy     : SSTF
+  Measured best (exact)  : SSTF
+  Same policy?           : YES
+  As good as the best?   : YES
+  Score gap to the best  : 0.00%
+  (The classical simulation decides; the recommendation is only a hint.)
+
+--- Recommendation for: sequential ----------------------------------------
+
+  Features of this queue:
+  Feature        |  Value
+  ---------------+-------
+  queue_length   | 14.000
+  spread         |  0.671
+  clustering     |  0.326
+  order_locality |  0.049
+  monotonicity   |  1.000
+  head_position  |  0.100
+  ahead_fraction |  1.000
+  head_in_range  | -0.030
+  edge_gap_ahead |  0.209
+  arrival_spread |  0.000
+
+  7 nearest training workloads:
+  # | Distance |    Pattern | Requests | Best policy
+  --+----------+------------+----------+------------
+  1 |    1.353 | sequential |       19 |        SSTF
+  2 |    1.458 | sequential |       17 |        SSTF
+  3 |    1.478 | sequential |       19 |        SSTF
+  4 |    1.518 | sequential |       17 |        SSTF
+  5 |    1.548 | sequential |       20 |        SSTF
+  6 |    1.572 | sequential |       17 |        SSTF
+  7 |    1.623 | sequential |        7 |        FCFS
+
+  >>> ML RECOMMENDATION: SSTF  (vote share 86.8%)
+
+  Checking the hint against the classical simulation:
+
+  Recommended policy     : SSTF
+  Measured best (exact)  : FCFS
+  Same policy?           : no
+  As good as the best?   : YES
+  Score gap to the best  : 0.00%
+  (The classical simulation decides; the recommendation is only a hint.)
+
+--- Recommendation for: edge_heavy ----------------------------------------
+
+  Features of this queue:
+  Feature        |  Value
+  ---------------+-------
+  queue_length   | 10.000
+  spread         |  0.980
+  clustering     |  2.259
+  order_locality |  0.862
+  monotonicity   |  0.556
+  head_position  |  0.503
+  ahead_fraction |  0.500
+  head_in_range  |  0.503
+  edge_gap_ahead |  0.010
+  arrival_spread |  0.000
+
+  7 nearest training workloads:
+  # | Distance |    Pattern | Requests | Best policy
+  --+----------+------------+----------+------------
+  1 |    0.745 | edge-heavy |        8 |        SSTF
+  2 |    1.083 | edge-heavy |        7 |        SSTF
+  3 |    1.512 | edge-heavy |        5 |        SSTF
+  4 |    1.674 | edge-heavy |        6 |        SSTF
+  5 |    1.696 | edge-heavy |        9 |        SSTF
+  6 |    1.796 | edge-heavy |       16 |        SSTF
+  7 |    1.808 | edge-heavy |        8 |        SSTF
+
+  >>> ML RECOMMENDATION: SSTF  (vote share 100.0%)
+
+  Checking the hint against the classical simulation:
+
+  Recommended policy     : SSTF
+  Measured best (exact)  : SSTF
+  Same policy?           : YES
+  As good as the best?   : YES
+  Score gap to the best  : 0.00%
+  (The classical simulation decides; the recommendation is only a hint.)
+
+--- Recommendation for: random_arrivals -----------------------------------
+
+  Features of this queue:
+  Feature        |  Value
+  ---------------+-------
+  queue_length   | 15.000
+  spread         |  0.915
+  clustering     |  0.431
+  order_locality |  0.428
+  monotonicity   |  0.571
+  head_position  |  0.251
+  ahead_fraction |  0.667
+  head_in_range  |  0.247
+  edge_gap_ahead |  0.060
+  arrival_spread |  0.879
+
+  7 nearest training workloads:
+  # | Distance | Pattern | Requests | Best policy
+  --+----------+---------+----------+------------
+  1 |    0.789 | uniform |       18 |        LOOK
+  2 |    1.356 | uniform |        9 |        LOOK
+  3 |    1.368 | uniform |       15 |        SSTF
+  4 |    1.453 | uniform |       19 |        SCAN
+  5 |    1.463 | uniform |       15 |        LOOK
+  6 |    1.503 | uniform |        7 |        SCAN
+  7 |    1.545 | uniform |       12 |        LOOK
+
+  >>> ML RECOMMENDATION: LOOK  (vote share 61.5%)
+
+  Checking the hint against the classical simulation:
+
+  Recommended policy     : LOOK
+  Measured best (exact)  : LOOK
+  Same policy?           : YES
+  As good as the best?   : YES
+  Score gap to the best  : 0.00%
+  (The classical simulation decides; the recommendation is only a hint.)
+
+--- Recommendation for: starvation_sstf -----------------------------------
+
+  Features of this queue:
+  Feature        |   Value
+  ---------------+--------
+  queue_length   | 121.000
+  spread         |   0.477
+  clustering     |   9.758
+  order_locality |   0.037
+  monotonicity   |   0.500
+  head_position  |   0.503
+  ahead_fraction |   0.504
+  head_in_range  |   0.053
+  edge_gap_ahead |   0.045
+  arrival_spread |   2.392
+
+  7 nearest training workloads:
+  # | Distance |    Pattern | Requests | Best policy
+  --+----------+------------+----------+------------
+  1 |    9.317 | edge-heavy |       39 |        SSTF
+  2 |    9.368 | edge-heavy |       40 |        LOOK
+  3 |    9.497 |  clustered |       37 |        LOOK
+  4 |    9.504 | edge-heavy |       40 |        LOOK
+  5 |    9.583 | edge-heavy |       40 |        LOOK
+  6 |    9.627 | edge-heavy |       39 |        LOOK
+  7 |    9.649 | edge-heavy |       37 |        LOOK
+
+  >>> ML RECOMMENDATION: LOOK  (vote share 85.4%)
+
+  Checking the hint against the classical simulation:
+
+  Recommended policy     : LOOK
+  Measured best (exact)  : LOOK
+  Same policy?           : YES
+  As good as the best?   : YES
+  Score gap to the best  : 0.00%
+  (The classical simulation decides; the recommendation is only a hint.)
+
+--- Summary: recommendation vs. measured best policy ----------------------
+
+  Workload             | ML recommends | Vote share | Measured best | Same? | Optimal? |   Gap
+  ---------------------+---------------+------------+---------------+-------+----------+------
+  textbook             |          SSTF |        87% |          SSTF |   yes |      yes |  0.0%
+  clustered            |          SSTF |       100% |          SSTF |   yes |      yes |  0.0%
+  sequential           |          SSTF |        87% |          FCFS |    no |      yes |  0.0%
+  edge_heavy           |          SSTF |       100% |          SSTF |   yes |      yes |  0.0%
+  random_arrivals      |          LOOK |        62% |          LOOK |   yes |      yes |  0.0%
+  starvation_sstf      |          LOOK |        85% |          LOOK |   yes |      yes |  0.0%
+  unseen-1-clustered   |          SSTF |        72% |          LOOK |    no |       NO | 52.9%
+  unseen-2-edge-heavy  |          SCAN |        57% |          LOOK |    no |       NO |  8.2%
+  unseen-3-near-head   |          SSTF |        59% |          SSTF |   yes |      yes |  0.0%
+  unseen-4-clustered   |          LOOK |        56% |          LOOK |   yes |      yes |  0.0%
+  unseen-5-uniform     |          SSTF |        89% |          SSTF |   yes |      yes |  0.0%
+  unseen-6-near-head   |          SSTF |        86% |          SSTF |   yes |      yes |  0.0%
+  unseen-7-edge-heavy  |          SSTF |        86% |          SSTF |   yes |      yes |  0.0%
+  unseen-8-sequential  |          LOOK |        61% |          LOOK |   yes |      yes |  0.0%
+  unseen-9-uniform     |          SSTF |        69% |          SSTF |   yes |      yes |  0.0%
+  unseen-10-sequential |          SSTF |        59% |          LOOK |    no |       NO | 12.9%
+
+  Optimal picks: 13 / 16
+
+============================================================================
+  Exported files
+============================================================================
+  exported results\textbook
+  exported results\clustered
+  exported results\sequential
+  exported results\edge_heavy
+  exported results\random_arrivals
+  exported results\starvation_sstf
+  exported results\knn_dataset.csv, ml_evaluation.csv, ml_recommendations.csv

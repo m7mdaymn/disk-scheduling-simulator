@@ -1,0 +1,7 @@
+# Requests near both ends with the head in the middle: shows the cost of the
+# SCAN trip to the disk edge and of the C-SCAN / C-LOOK return jump
+name       edge_heavy
+cylinders  200
+head       100
+direction  up
+requests   5 195 12 188 2 197 20 180 9 191

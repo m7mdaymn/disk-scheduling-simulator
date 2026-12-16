@@ -1,0 +1,7 @@
+# Requests arrive over time instead of all at once
+name       random_arrivals
+cylinders  200
+head       50
+direction  up
+requests   176 79 34 60 92 11 41 114 150 23 187 66 128 5 140
+arrivals   0 0 0 10 25 30 45 60 80 95 110 130 150 160 175
